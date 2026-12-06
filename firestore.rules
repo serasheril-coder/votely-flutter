@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.name is string;
+      allow delete: if false;
+    }
+    match /elections/{electionId} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /candidates/{candidateId} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+      match /votes/{userId} {
+        // Ballots are private. Only the trusted Admin SDK function can write them.
+        allow read, write: if false;
+      }
+    }
+  }
+}
