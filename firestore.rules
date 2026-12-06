@@ -17,7 +17,6 @@ service cloud.firestore {
         allow write: if false;
       }
       match /votes/{userId} {
-        // Ballots are private. Only the trusted Admin SDK function can write them.
         allow read, write: if false;
       }
     }

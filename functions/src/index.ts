@@ -5,7 +5,6 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 initializeApp();
 const db = getFirestore();
 
-/** Records one ballot per authenticated user, atomically with the public tally. */
 export const castVote = onCall(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in before voting.');
   const electionId = request.data?.electionId;
@@ -38,7 +37,6 @@ export const castVote = onCall(async (request) => {
   return { ok: true };
 });
 
-/** Exposes only whether the signed-in user has a ballot, never its contents. */
 export const getBallotStatus = onCall(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to check your ballot.');
   const electionId = request.data?.electionId;
